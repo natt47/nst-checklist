@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>เช็กลิสต์ นสต.</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,sans-serif;background:#f0f2f5;min-height:100vh;padding:1.5rem 1rem}
+.container{max-width:680px;margin:0 auto}
+.header{background:#1a237e;color:#fff;padding:1.25rem 1.5rem;border-radius:12px;margin-bottom:1.25rem}
+.header-top{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.badge{background:#e8eaf6;color:#1a237e;font-size:11px;font-weight:500;padding:3px 10px;border-radius:20px;display:inline-block}
+.header h1{font-size:18px;font-weight:500;color:#fff}
+.header p{font-size:13px;color:rgba(255,255,255,0.75);margin-top:4px}
+.progress-bar-wrap{background:rgba(255,255,255,0.2);border-radius:20px;height:6px;margin-top:12px}
+.progress-bar{background:#fff;border-radius:20px;height:6px;transition:width 0.3s}
+.progress-text{font-size:12px;color:rgba(255,255,255,0.85);margin-top:6px;display:flex;justify-content:space-between}
+.section{margin-bottom:1rem;border:0.5px solid #ddd;border-radius:12px;overflow:hidden;background:#fff}
+.section-head{display:flex;align-items:center;gap:10px;padding:0.75rem 1rem;background:#f8f9fa;cursor:pointer;user-select:none}
+.section-head i{font-size:18px;color:#1a237e}
+.section-title{font-size:14px;font-weight:500;flex:1}
+.section-count{font-size:12px;color:#666}
+.chevron{font-size:14px;color:#888;transition:transform 0.2s}
+.chevron.open{transform:rotate(180deg)}
+.item-list{display:none}
+.item-list.open{display:block}
+.item{display:flex;align-items:center;gap:10px;padding:0.5rem 1rem;cursor:pointer;transition:background 0.15s;border-top:0.5px solid #f0f0f0}
+.item:hover{background:#f8f9fa}
+.checkbox{width:18px;height:18px;border:1.5px solid #bbb;border-radius:4px;flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all 0.15s}
+.checkbox.checked{background:#1a237e;border-color:#1a237e}
+.checkbox.checked::after{content:'';width:5px;height:9px;border:2px solid #fff;border-top:none;border-left:none;transform:rotate(45deg);margin-top:-2px}
+.item-label{font-size:13px;color:#222;flex:1;line-height:1.4}
+.item-note{font-size:11px;color:#888;margin-top:1px}
+.item-wrap{flex:1}
+.item.done .item-label{color:#aaa;text-decoration:line-through}
+.item-qty{font-size:11px;color:#888;white-space:nowrap}
+.footer{display:flex;gap:10px;margin-top:1rem}
+.btn-reset{flex:1;padding:0.6rem;border:0.5px solid #ccc;background:#fff;border-radius:8px;font-size:13px;color:#555;cursor:pointer}
+.btn-reset:hover{background:#f5f5f5}
+.total-badge{background:#e8eaf6;color:#1a237e;font-size:12px;font-weight:500;padding:0.6rem 1rem;border-radius:8px;display:flex;align-items:center;gap:6px}
+.save-note{font-size:11px;color:#aaa;text-align:center;margin-top:0.75rem}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <div class="header-top">
+      <i class="ti ti-shield-check" style="font-size:24px"></i>
+      <div>
+        <div class="badge">โรงเรียนนายสิบตำรวจ (นสต.)</div>
+        <h1>เช็กลิสต์ของใช้ประจำตัว</h1>
+      </div>
+    </div>
+    <p>เตรียมสิ่งของให้ครบก่อนเข้ารับการฝึก</p>
+    <div class="progress-bar-wrap">
+      <div class="progress-bar" id="prog" style="width:0%"></div>
+    </div>
+    <div class="progress-text">
+      <span id="prog-label">ยังไม่ได้เตรียม</span>
+      <span id="prog-pct">0%</span>
+    </div>
+  </div>
+  <div id="list"></div>
+  <div class="footer">
+    <button class="btn-reset" onclick="resetAll()"><i class="ti ti-refresh"></i> รีเซ็ตทั้งหมด</button>
+    <div class="total-badge"><i class="ti ti-check"></i> <span id="total-done">0</span> / <span id="total-all">0</span> รายการ</div>
+  </div>
+  <p class="save-note"><i class="ti ti-device-floppy"></i> ระบบบันทึกอัตโนมัติในเครื่องนี้</p>
+</div>
+<script>
+const CATEGORIES=[
+  {id:"cloth",icon:"ti-shirt",title:"เครื่องแต่งกาย",items:[
+    {id:"c1",label:"เสื้อยืดคอวีสีขาว"},
+    {id:"c2",label:"กางเกงขาสั้นสีสุภาพ"},
+    {id:"c3",label:"กางเกงวอมขายาว"},
+    {id:"c4",label:"ชุดชั้นใน"},
+    {id:"c5",label:"ถุงเท้าสีดำ"},
+    {id:"c6",label:"รองเท้าแตะ"},
+    {id:"c7",label:"รองเท้ากีฬา"},
+    {id:"c8",label:"รองเท้าหนัง"},
+    {id:"c9",label:"เชือกผูกรองเท้า"},
+    {id:"c10",label:"ผ้าขนหนู"},
+    {id:"c11",label:"ผ้าเช็ดหน้า"}
+  ]},
+  {id:"hygiene",icon:"ti-droplet",title:"ของใช้ส่วนตัว",items:[
+    {id:"h1",label:"สบู่"},
+    {id:"h2",label:"แชมพู"},
+    {id:"h3",label:"เจลว่านหาง"},
+    {id:"h4",label:"ยาสีฟัน"},
+    {id:"h5",label:"แปรงสีฟัน"},
+    {id:"h6",label:"โฟมล้างหน้า"},
+    {id:"h7",label:"น้ำยาบ้วนปาก"},
+    {id:"h8",label:"แป้งเย็น"},
+    {id:"h9",label:"แป้งโยคี"},
+    {id:"h10",label:"โรลออน"},
+    {id:"h11",label:"หวี"},
+    {id:"h12",label:"กรรไกรตัดเล็บ"},
+    {id:"h13",label:"มีดโกนหนวด"},
+    {id:"h14",label:"กระดาษทิชชู่"},
+    {id:"h15",label:"ผงซักฟอก"},
+    {id:"h16",label:"น้ำยาปรับผ้านุ่ม"},
+    {id:"h17",label:"ไม้แขวนเสื้อ"},
+    {id:"h18",label:"กะละมังซักผ้า"},
+    {id:"h19",label:"ขัน"},
+    {id:"h20",label:"เชือกตากผ้าและไม้หนีบ"}
+  ]},
+  {id:"study",icon:"ti-book",title:"อุปกรณ์การเรียน",items:[
+    {id:"st1",label:"สมุดจด"},
+    {id:"st2",label:"ปากกาสีน้ำเงิน"},
+    {id:"st3",label:"ดินสอ"},
+    {id:"st4",label:"ยางลบ"},
+    {id:"st5",label:"ไม้บรรทัด"},
+    {id:"st6",label:"แฟ้มเอกสาร"}
+  ]},
+  {id:"med",icon:"ti-pill",title:"ยาและอุปกรณ์สุขภาพ",items:[
+    {id:"m1",label:"ยาประจำตัว",note:"พร้อมใบรับรองแพทย์"},
+    {id:"m2",label:"ยาแก้ปวดลดไข้"},
+    {id:"m3",label:"พลาสเตอร์ยา"},
+    {id:"m4",label:"ยาดม"},
+    {id:"m5",label:"หน้ากากอนามัย"},
+    {id:"m6",label:"เกลือแร่"},
+    {id:"m7",label:"ยากันยุง"}
+  ]},
+  {id:"doc",icon:"ti-file-text",title:"เอกสารสำคัญ",items:[
+    {id:"d1",label:"บัตรประชาชน"},
+    {id:"d2",label:"สำเนาทะเบียนบ้าน"},
+    {id:"d3",label:"เอกสารรายงานตัว"},
+    {id:"d4",label:"รูปถ่ายตามที่กำหนด"},
+    {id:"d5",label:"สำเนาวุฒิการศึกษา"}
+  ]},
+  {id:"gadget",icon:"ti-plug",title:"อุปกรณ์เสริม",items:[
+    {id:"g1",label:"โทรศัพท์มือถือ"},
+    {id:"g2",label:"ที่ใส่มือถือ"},
+    {id:"g3",label:"สายชาร์จ"},
+    {id:"g4",label:"ปลั๊กพ่วงขนาดเล็ก"},
+    {id:"g5",label:"นาฬิกาข้อมือสีสุภาพ"},
+    {id:"g6",label:"ขวดน้ำส่วนตัว"}
+  ]}
+];
+let checked={},open={};
+function save(){try{localStorage.setItem('nst_checklist',JSON.stringify(checked));}catch(e){}}
+function load(){try{const d=localStorage.getItem('nst_checklist');if(d)checked=JSON.parse(d);}catch(e){}}
+load();
+CATEGORIES.forEach(c=>{open[c.id]=true;});
+function toggleItem(id){checked[id]=!checked[id];save();render();}
+function toggleSection(id){open[id]=!open[id];render();}
+function resetAll(){if(!confirm('รีเซ็ตทั้งหมด?'))return;checked={};save();render();}
+function render(){
+  let totalDone=0,totalAll=0;
+  const html=CATEGORIES.map(cat=>{
+    const items=cat.items;
+    const catDone=items.filter(i=>checked[i.id]).length;
+    totalDone+=catDone;totalAll+=items.length;
+    const isOpen=open[cat.id];
+    const itemsHtml=items.map(item=>{
+      const done=checked[item.id];
+      return`<div class="item${done?' done':''}" onclick="toggleItem('${item.id}')"><div class="checkbox${done?' checked':''}"></div><div class="item-wrap"><div class="item-label">${item.label}</div>${item.note?`<div class="item-note">${item.note}</div>`:''}</div>${item.qty?`<div class="item-qty">${item.qty}</div>`:''}</div>`;
+    }).join('');
+    return`<div class="section"><div class="section-head" onclick="toggleSection('${cat.id}')"><i class="ti ${cat.icon}"></i><span class="section-title">${cat.title}</span><span class="section-count">${catDone}/${items.length}</span><i class="ti ti-chevron-down chevron${isOpen?' open':''}"></i></div><div class="item-list${isOpen?' open':''}">${itemsHtml}</div></div>`;
+  }).join('');
+  document.getElementById('list').innerHTML=html;
+  document.getElementById('total-done').textContent=totalDone;
+  document.getElementById('total-all').textContent=totalAll;
+  const pct=totalAll?Math.round(totalDone/totalAll*100):0;
+  document.getElementById('prog').style.width=pct+'%';
+  document.getElementById('prog-pct').textContent=pct+'%';
+  document.getElementById('prog-label').textContent=pct===0?'ยังไม่ได้เตรียม':pct===100?'พร้อมเข้ารับการฝึก ✓':`เตรียมแล้ว ${totalDone} รายการ`;
+}
+render();
+</script>
+</body>
+</html>
